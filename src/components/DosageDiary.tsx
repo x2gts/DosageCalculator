@@ -248,69 +248,72 @@ export function DosageDiary({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Care Summary Cards */}
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
-            <Clock className="h-4 w-4 text-teal-700" />
-            Last Injection
+    <div className="space-y-5">
+      {/* Unified Minimalist Summary Strip */}
+      <section className="rounded-2xl border border-slate-200 bg-white grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Clock className="h-3.5 w-3.5 text-teal-700" />
+            last injection
           </div>
           {lastEntry ? (
             <>
-              <div className="mt-1.5 text-lg font-extrabold text-slate-900">
-                {formatNumber(lastEntry.syringeUnits, 1)} units ({formatNumber(lastEntry.doseMg, 2)}{' '}
-                mg)
+              <div className="mt-1 text-xl font-light tabular-nums text-slate-900">
+                {formatNumber(lastEntry.syringeUnits, 1)}{' '}
+                <span className="text-xs text-slate-500">units</span>
               </div>
-              <div className="text-xs font-medium text-slate-600">
-                {formatRelativeTime(lastEntry.timestamp)} · {lastEntry.medicationName}
+              <div className="text-xs text-slate-500 truncate">
+                {formatRelativeTime(lastEntry.timestamp)} · {formatNumber(lastEntry.doseMg, 2)} mg
               </div>
             </>
           ) : (
-            <div className="mt-1.5 text-sm font-semibold text-slate-500">No doses logged yet</div>
+            <div className="mt-1 text-sm text-slate-500">none logged yet</div>
           )}
         </div>
 
-        <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-teal-800">
-            <MapPin className="h-4 w-4 text-teal-700" />
-            Suggested Next Site
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <MapPin className="h-3.5 w-3.5 text-teal-700" />
+            suggested next site
           </div>
-          <div className="mt-1.5 text-lg font-extrabold text-teal-950">{recommendedSite}</div>
-          <div className="text-xs font-medium text-teal-800">
-            {lastEntry ? `Last used: ${lastEntry.injectionSite}` : 'Rotates sites for comfort'}
+          <div className="mt-1 text-xl font-light text-teal-800">{recommendedSite}</div>
+          <div className="text-xs text-slate-500 truncate">
+            {lastEntry ? `last: ${lastEntry.injectionSite}` : 'rotates automatically'}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
-            <Activity className="h-4 w-4 text-emerald-700" />
-            Last 7 Days
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Activity className="h-3.5 w-3.5 text-teal-700" />
+            last 7 days
           </div>
-          <div className="mt-1.5 text-lg font-extrabold text-slate-900">
-            {stats.count7Days} {stats.count7Days === 1 ? 'dose' : 'doses'} logged
+          <div className="mt-1 text-xl font-light tabular-nums text-slate-900">
+            {stats.count7Days}{' '}
+            <span className="text-xs text-slate-500">
+              {stats.count7Days === 1 ? 'dose' : 'doses'}
+            </span>
           </div>
-          <div className="text-xs font-medium text-slate-600">
+          <div className="text-xs text-slate-500">
             {stats.avgBsMmol !== null
-              ? `Avg blood sugar: ${formatNumber(stats.avgBsMmol, 1)} mmol/L`
-              : 'Optional blood sugar tracked here'}
+              ? `avg bg: ${formatNumber(stats.avgBsMmol, 1)} mmol/L`
+              : 'blood sugar optional'}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
-            <Calendar className="h-4 w-4 text-amber-700" />
-            30-Day Logged Spend
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Calendar className="h-3.5 w-3.5 text-teal-700" />
+            30-day spend
           </div>
-          <div className="mt-1.5 text-lg font-extrabold text-slate-900">
+          <div className="mt-1 text-xl font-light tabular-nums text-slate-900">
             {formatGbp(stats.spend30Days)}
           </div>
-          <div className="text-xs font-medium text-slate-600">Based on doses with £ cost</div>
+          <div className="text-xs text-slate-500">logged doses with £</div>
         </div>
       </section>
 
       {/* Action Bar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={() => {
@@ -318,10 +321,10 @@ export function DosageDiary({
             setDateTime(toLocalDateTimeInputValue(new Date()));
             setShowForm((v) => !v);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-base font-bold text-white shadow-xs hover:bg-teal-800 transition cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition cursor-pointer"
         >
-          <PlusCircle className="h-5 w-5" />
-          {showForm ? 'Hide Entry Form' : 'Log a New Dose'}
+          <PlusCircle className="h-4 w-4" />
+          {showForm ? 'hide entry form' : 'log a new dose'}
         </button>
 
         <div className="flex flex-wrap gap-2">
@@ -329,19 +332,19 @@ export function DosageDiary({
             type="button"
             onClick={handleExportCsv}
             disabled={sortedEntries.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
           >
-            <Download className="h-4 w-4" />
-            Export CSV
+            <Download className="h-3.5 w-3.5" />
+            export csv
           </button>
           <button
             type="button"
             onClick={() => window.print()}
             disabled={sortedEntries.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
           >
-            <Printer className="h-4 w-4" />
-            Print for Doctor
+            <Printer className="h-3.5 w-3.5" />
+            print for doctor
           </button>
         </div>
       </div>
@@ -615,79 +618,73 @@ export function DosageDiary({
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {groupedByDay.map((group) => (
-              <div key={group.heading} className="space-y-3">
-                <h3 className="text-sm font-extrabold tracking-wide text-slate-500 uppercase">
+              <div key={group.heading} className="space-y-2">
+                <h3 className="px-1 text-xs font-medium text-slate-500">
                   {group.heading}
                 </h3>
 
-                <div className="space-y-2.5">
+                <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
                   {group.items.map((entry) => (
                     <article
                       key={entry.id}
-                      className="print-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs"
+                      className="print-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
                     >
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs tabular-nums text-slate-500">
                             {new Date(entry.timestamp).toLocaleTimeString('en-GB', {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
                           </span>
-                          <span className="text-base font-extrabold text-slate-900">
+                          <span className="text-sm font-medium text-slate-900">
                             {entry.medicationName}
                           </span>
-                          <span className="rounded-full bg-teal-50 px-3 py-0.5 text-xs font-bold text-teal-900 border border-teal-200">
+                          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs text-teal-800">
                             {entry.injectionSite}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
-                          <span>
-                            <strong className="text-teal-800 text-base">
-                              {formatNumber(entry.syringeUnits, 1)} units
-                            </strong>{' '}
-                            ({formatNumber(entry.volumeMl, 3)} mL)
-                          </span>
-                          <span>
-                            Dose: <strong>{formatNumber(entry.doseMg, 3)} mg</strong>
-                          </span>
-                          <span>
-                            Vial: <strong>{formatNumber(entry.concentrationMgPerMl, 2)} mg/mL</strong>
-                          </span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 tabular-nums">
+                          <span>{formatNumber(entry.doseMg, 3)} mg</span>
+                          <span>· {formatNumber(entry.concentrationMgPerMl, 2)} mg/mL</span>
                           {entry.estimatedCostGbp !== undefined && (
-                            <span className="font-semibold text-emerald-800">
-                              {formatGbp(entry.estimatedCostGbp)}
+                            <span>· {formatGbp(entry.estimatedCostGbp)}</span>
+                          )}
+                          {entry.bloodSugar !== undefined && (
+                            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-900">
+                              BG {entry.bloodSugar} {entry.bloodSugarUnit ?? 'mmol/L'}
+                              {entry.bloodSugarContext ? ` (${entry.bloodSugarContext})` : ''}
                             </span>
                           )}
+                          {entry.notes && (
+                            <span className="italic">&ldquo;{entry.notes}&rdquo;</span>
+                          )}
                         </div>
-
-                        {(entry.bloodSugar !== undefined || entry.notes) && (
-                          <div className="flex flex-wrap items-center gap-3 pt-0.5 text-sm">
-                            {entry.bloodSugar !== undefined && (
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-900 border border-sky-200">
-                                Blood Sugar: {entry.bloodSugar}{' '}
-                                {entry.bloodSugarUnit ?? 'mmol/L'}
-                                {entry.bloodSugarContext ? ` (${entry.bloodSugarContext})` : ''}
-                              </span>
-                            )}
-                            {entry.notes && (
-                              <span className="text-slate-600 italic">&ldquo;{entry.notes}&rdquo;</span>
-                            )}
-                          </div>
-                        )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onDeleteEntry(entry.id)}
-                        aria-label={`Delete dose from ${new Date(entry.timestamp).toLocaleString()}`}
-                        className="no-print self-end sm:self-center rounded-xl p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
+                      <div className="flex items-center justify-between sm:justify-end gap-4">
+                        <div className="text-left sm:text-right tabular-nums">
+                          <div className="text-lg font-light text-teal-800">
+                            {formatNumber(entry.syringeUnits, 1)}{' '}
+                            <span className="text-xs text-slate-500">units</span>
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {formatNumber(entry.volumeMl, 3)} mL
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onDeleteEntry(entry.id)}
+                          aria-label={`Delete dose from ${new Date(entry.timestamp).toLocaleString()}`}
+                          className="no-print rounded-full p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>

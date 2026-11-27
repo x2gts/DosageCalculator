@@ -67,12 +67,29 @@ export default function App() {
     saveTextSize(textSize);
   }, [textSize]);
 
-  // Sync Cream + Teal / Search Dark + Teal theme class
+  // Sync Cream + Teal / Search Dark + Teal theme class + mobile browser status bar color
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('theme-dark', themeMode === 'dark');
     saveThemeMode(themeMode);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', themeMode === 'dark' ? '#171917' : '#F6F5F0');
+    }
   }, [themeMode]);
+
+  // Register offline PWA service worker when hosted over HTTPS / localhost (skipped on file://)
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      window.location.protocol !== 'file:'
+    ) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Ignore registration errors in restricted previews
+      });
+    }
+  }, []);
 
   useEffect(() => {
     savePresets(presets);

@@ -1619,99 +1619,91 @@ export function PriceCalculator({
           </div>
         </section>
 
-        {/* Right: Cost Breakdown Cards */}
-        <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
-          <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-900">
-                Estimated Cost Breakdown ({calcName || 'Medication'})
-              </h3>
+        {/* Right: Serene Minimalist Cost Breakdown Card */}
+        <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-5">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-slate-500">
+                cost breakdown · <span className="text-slate-900 font-medium">{calcName || 'medication'}</span>
+              </div>
               <span
-                className={`rounded-full px-3 py-1 text-xs font-bold border ${
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                   calcCurrency === 'USD'
-                    ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    ? 'bg-indigo-50 text-indigo-800'
+                    : 'bg-teal-50 text-teal-800'
                 }`}
               >
-                {calcCurrency === 'USD' ? 'USD ($)' : 'GBP (£)'}
+                {calcCurrency === 'USD' ? 'usd ($)' : 'gbp (£)'}
               </span>
             </div>
 
             {calcResult.valid ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div
-                    className={`rounded-2xl p-4 text-white ${
-                      calcCurrency === 'USD'
-                        ? 'bg-gradient-to-br from-indigo-700 to-slate-800'
-                        : 'bg-gradient-to-br from-teal-700 to-emerald-800'
-                    }`}
-                  >
-                    <div className="text-xs font-semibold opacity-85">
-                      Estimated Monthly Cost (30 days)
-                    </div>
-                    <div className="mt-1 text-4xl font-extrabold">
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <div className="text-xs text-slate-500">monthly (30 days)</div>
+                    <div className="mt-1 text-5xl font-light tracking-tight tabular-nums text-teal-800">
                       {formatCurrency(calcResult.monthlyCostGbp, calcCurrency)}
                     </div>
-                    <div className="mt-1 text-xs opacity-90">
-                      {formatCurrency(calcResult.weeklyCostGbp, calcCurrency)} / week ·{' '}
-                      {formatCurrency(calcResult.annualCostGbp, calcCurrency)} / year
+                    <div className="mt-1 text-xs text-slate-500 tabular-nums">
+                      {formatCurrency(calcResult.weeklyCostGbp, calcCurrency)} / wk ·{' '}
+                      {formatCurrency(calcResult.annualCostGbp, calcCurrency)} / yr
                       {calcCurrency === 'USD' && (
-                        <span className="block mt-0.5 font-semibold text-indigo-100">
-                          ≈ {formatGbp(calcResult.monthlyCostGbp * usdToGbpRate)} / month in GBP
+                        <span className="block mt-0.5 text-indigo-800">
+                          ≈ {formatGbp(calcResult.monthlyCostGbp * usdToGbpRate)} / mo in gbp
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border-2 border-teal-200 bg-teal-50/50 p-4 text-slate-900">
-                    <div className="text-xs font-bold text-teal-900">Cost Per Injection</div>
-                    <div className="mt-1 text-4xl font-extrabold text-teal-950">
+                  <div className="sm:border-l sm:border-slate-100 sm:pl-6">
+                    <div className="text-xs text-slate-500">per injection</div>
+                    <div className="mt-1 text-5xl font-light tracking-tight tabular-nums text-slate-900">
                       {formatCurrency(calcResult.costPerDoseGbp, calcCurrency)}
                     </div>
-                    <div className="mt-1 text-xs font-semibold text-slate-600">
-                      {formatCurrency(calcResult.costPerMgGbp, calcCurrency)} per mg ·{' '}
-                      {formatNumber(calcResult.dosesPerPackage, 1)} doses per pack
+                    <div className="mt-1 text-xs text-slate-500 tabular-nums">
+                      {formatCurrency(calcResult.costPerMgGbp, calcCurrency)} / mg ·{' '}
+                      {formatNumber(calcResult.dosesPerPackage, 1)} doses / pack
                       {calcCurrency === 'USD' && (
                         <span className="block mt-0.5 text-indigo-800">
-                          ≈ {formatGbp(calcResult.costPerDoseGbp * usdToGbpRate)} / dose in GBP
+                          ≈ {formatGbp(calcResult.costPerDoseGbp * usdToGbpRate)} / dose in gbp
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <div className="text-xs font-semibold text-slate-500">One Pack Lasts</div>
-                    <div className="mt-0.5 text-lg font-extrabold text-slate-900">
+                <div className="grid grid-cols-3 gap-3 border-t border-slate-100 pt-4 text-xs tabular-nums">
+                  <div>
+                    <div className="text-slate-500">pack lasts</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
                       {formatNumber(calcResult.daysPerPackage, 1)} days
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <div className="text-xs font-semibold text-slate-500">Total mg in Pack</div>
-                    <div className="mt-0.5 text-lg font-extrabold text-slate-900">
+                  <div>
+                    <div className="text-slate-500">total mg</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
                       {formatNumber(calcResult.totalPackageMg, 2)} mg
                     </div>
                   </div>
-                  <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <div className="text-xs font-semibold text-slate-500">Daily Average</div>
-                    <div className="mt-0.5 text-lg font-extrabold text-slate-900">
+                  <div>
+                    <div className="text-slate-500">daily avg</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
                       {formatCurrency(calcResult.dailyCostGbp, calcCurrency)} / day
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600">
-                Enter a valid price, total mg per vial, and dose (mg) to calculate costs.
+              <div className="py-8 text-center text-sm text-slate-500">
+                enter a valid price, total mg per vial, and dose (mg) to calculate costs.
               </div>
             )}
           </div>
 
-          <p className="text-xs text-slate-500 border-t border-slate-100 pt-3">
-            Tip: Click any extracted item in the comparison table below to load its price into this
-            calculator, or click <strong>Dosage Calc</strong> to calculate syringe units.
+          <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">
+            tip: type in selected product to autofill from your spreadsheet, or click{' '}
+            <strong className="font-medium text-slate-800">Dosage Calc</strong> on any row below.
           </p>
         </section>
       </div>
