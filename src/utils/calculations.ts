@@ -141,7 +141,7 @@ export function calculateDosage(input: DosageCalculationInput): DosageCalculatio
   if (unitsU100 < 1) {
     warnings.push({
       level: 'warning',
-      message: `Calculated volume is less than 1 unit (${formatNumber(unitsU100, 2)} units). Very small volumes are difficult to measure accurately on a U-100 syringe — check your concentration or consult your pharmacist.`,
+      message: `Calculated volume is less than 1 unit (${formatNumber(unitsU100, 2)} units). Very small volumes are difficult to measure accurately on a U-100 syringe. Check your concentration or consult your pharmacist.`,
     });
   } else if (unitsU100 < 5) {
     warnings.push({

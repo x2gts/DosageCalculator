@@ -712,7 +712,7 @@ export function WeeklyPlanner({
                             type="number"
                             min="0"
                             step="any"
-                            placeholder="—"
+                            placeholder="-"
                             value={item.concentrationMgPerMl ?? ''}
                             onChange={(e) => {
                               const val = parseFloat(e.target.value);

@@ -454,7 +454,7 @@ export function DosageDiary({
               </div>
               <div className="text-right">
                 <div className="text-xl font-extrabold text-teal-950">
-                  {liveCalc.valid ? `${formatNumber(liveCalc.unitsU100, 1)} units` : '—'}
+                  {liveCalc.valid ? `${formatNumber(liveCalc.unitsU100, 1)} units` : '-'}
                 </div>
                 <div className="text-xs font-semibold text-teal-800">
                   {liveCalc.valid ? `${formatNumber(liveCalc.volumeMl, 3)} mL` : ''}

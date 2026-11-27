@@ -1197,9 +1197,9 @@ export function PriceCalculator({
                                 : null,
                             ]
                               .filter(Boolean)
-                              .join(' · ') || '—'}
+                              .join(' · ') || '-'}
                           </td>
-                          <td className="px-3 py-2 text-slate-600">{item.supplier ?? '—'}</td>
+                          <td className="px-3 py-2 text-slate-600">{item.supplier ?? '-'}</td>
                         </tr>
                       );
                     })}
@@ -1730,7 +1730,7 @@ export function PriceCalculator({
               </h2>
               <p className="text-sm text-slate-600">
                 {isPriceListOpen
-                  ? `Automatically compares every extracted row at the current dose (${calcDoseMg || '—'} mg).`
+                  ? `Automatically compares every extracted row at the current dose (${calcDoseMg || '-'} mg).`
                   : bestValueEntry
                     ? `Collapsed · Best Value: ${bestValueEntry.item.name} (${formatGbp(bestValueEntry.gbpPricing.costPerMgGbp)}/mg)`
                     : 'Collapsed · Click to expand, search, or convert prices.'}
@@ -1946,7 +1946,7 @@ export function PriceCalculator({
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {priceItems.length === 0
-                    ? 'Upload an Excel spreadsheet, CSV, or PDF above — or click Load Sample Prices to try it right away.'
+                    ? 'Upload an Excel spreadsheet, CSV, or PDF above, or click Load Sample Prices to try it right away.'
                     : 'Try clearing the search box or switching the currency filter.'}
                 </p>
               </div>
@@ -2069,17 +2069,17 @@ export function PriceCalculator({
                               <td className="px-4 py-3 font-semibold text-slate-800">
                                 {nativePricing.valid
                                   ? formatCurrency(nativePricing.costPerMgGbp, currency)
-                                  : '—'}
+                                  : '-'}
                               </td>
                               <td className="px-4 py-3 font-bold text-teal-800">
                                 {nativePricing.valid
                                   ? formatCurrency(nativePricing.costPerDoseGbp, currency)
-                                  : '—'}
+                                  : '-'}
                               </td>
                               <td className="px-4 py-3 font-bold text-slate-900">
                                 {nativePricing.valid
                                   ? formatCurrency(nativePricing.monthlyCostGbp, currency)
-                                  : '—'}
+                                  : '-'}
                               </td>
                               <td
                                 className="px-4 py-3 text-right"

@@ -28,7 +28,7 @@ export const DEFAULT_PRESETS: MedicationPreset[] = [
     defaultDoseUnit: 'mg',
     defaultSyringeCapacity: 100,
     priceGbp: 85,
-    notes: 'Sample preset — edit or add the exact vial concentration from the label.',
+    notes: 'Sample preset: edit or add the exact vial concentration from the label.',
   },
   {
     id: 'preset-sample-2',
@@ -40,7 +40,7 @@ export const DEFAULT_PRESETS: MedicationPreset[] = [
     defaultDoseUnit: 'mg',
     defaultSyringeCapacity: 50,
     priceGbp: 64,
-    notes: 'Sample preset — 0.5 mg at 2 mg/mL = 25 units (0.25 mL) on a U-100 syringe.',
+    notes: 'Sample preset: 0.5 mg at 2 mg/mL = 25 units (0.25 mL) on a U-100 syringe.',
   },
 ];
 

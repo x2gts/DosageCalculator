@@ -619,13 +619,13 @@ export function DosageCalculator({
                   <div>
                     <div className="text-slate-500">doses / vial</div>
                     <div className="mt-0.5 text-sm font-medium text-slate-900">
-                      {result.dosesPerVial !== null ? formatNumber(result.dosesPerVial, 1) : '—'}
+                      {result.dosesPerVial !== null ? formatNumber(result.dosesPerVial, 1) : '-'}
                     </div>
                   </div>
                   <div>
                     <div className="text-slate-500">cost / dose</div>
                     <div className="mt-0.5 text-sm font-medium text-slate-900">
-                      {result.costPerDoseGbp !== null ? formatGbp(result.costPerDoseGbp) : '—'}
+                      {result.costPerDoseGbp !== null ? formatGbp(result.costPerDoseGbp) : '-'}
                     </div>
                   </div>
                 </div>
