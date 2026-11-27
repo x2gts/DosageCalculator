@@ -201,6 +201,26 @@ export function WeeklyPlanner({
     setNotesInput('');
   };
 
+  const formLivePreview = useMemo(() => {
+    const doseMg = parseFloat(doseMgInput);
+    const conc = parseFloat(concInput);
+    const dosesPerWeek = parseFloat(dosesPerWeekInput);
+    const unitsPerDose =
+      pricingMode === 'by-mg' &&
+      Number.isFinite(doseMg) &&
+      doseMg > 0 &&
+      Number.isFinite(conc) &&
+      conc > 0
+        ? (doseMg / conc) * 100
+        : null;
+    const volumeMlPerDose = unitsPerDose !== null ? unitsPerDose / 100 : null;
+    const weeklyUnits =
+      unitsPerDose !== null && Number.isFinite(dosesPerWeek) && dosesPerWeek > 0
+        ? unitsPerDose * dosesPerWeek
+        : null;
+    return { unitsPerDose, volumeMlPerDose, weeklyUnits };
+  }, [pricingMode, doseMgInput, concInput, dosesPerWeekInput]);
+
   const computedRows = useMemo(
     () => planItems.map((item) => computePlanRow(item, usdToGbpRate)),
     [planItems, usdToGbpRate]
@@ -488,9 +508,20 @@ export function WeeklyPlanner({
                     inputMode="decimal"
                     value={concInput}
                     onChange={(e) => setConcInput(e.target.value)}
-                    placeholder="Shows U-100 units"
+                    placeholder="e.g. 5"
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold"
                   />
+                  {formLivePreview.unitsPerDose !== null && (
+                    <div className="mt-1.5 rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs font-bold text-teal-900">
+                      Draw: {formatNumber(formLivePreview.unitsPerDose, 1)} U-100 units (
+                      {formatNumber(formLivePreview.volumeMlPerDose ?? 0, 2)} mL)
+                      {formLivePreview.weeklyUnits !== null && (
+                        <span className="block text-[11px] font-semibold text-teal-700">
+                          {formatNumber(formLivePreview.weeklyUnits, 1)} units / week total
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
@@ -640,8 +671,10 @@ export function WeeklyPlanner({
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
                       <span className="font-semibold text-teal-900">{weeklyDoseLabel}</span>
                       {unitsPerDose !== null && (
-                        <span className="rounded-lg bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-800 border border-teal-200">
-                          {formatNumber(unitsPerDose, 1)} U-100 units / dose
+                        <span className="rounded-lg bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-800 border border-teal-200">
+                          {formatNumber(unitsPerDose, 1)} U-100 units / dose (
+                          {formatNumber(unitsPerDose / 100, 2)} mL) ·{' '}
+                          {formatNumber(unitsPerDose * item.dosesPerWeek, 1)} U / wk
                         </span>
                       )}
                       {weeksPerPack !== null && (
@@ -655,23 +688,44 @@ export function WeeklyPlanner({
                   {/* Quick inline adjusters + Cost readout */}
                   <div className="flex flex-wrap items-center gap-3">
                     {item.pricingMode === 'by-mg' && (
-                      <label className="text-xs font-bold text-slate-600">
-                        Dose (mg)
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={item.doseMgPerUse ?? ''}
-                          onChange={(e) => {
-                            const val = parseFloat(e.target.value);
-                            onUpdatePlanItem({
-                              ...item,
-                              doseMgPerUse: Number.isFinite(val) && val > 0 ? val : 0,
-                            });
-                          }}
-                          className="ml-1.5 w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-bold text-slate-900"
-                        />
-                      </label>
+                      <>
+                        <label className="text-xs font-bold text-slate-600">
+                          Dose (mg)
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={item.doseMgPerUse ?? ''}
+                            onChange={(e) => {
+                              const val = parseFloat(e.target.value);
+                              onUpdatePlanItem({
+                                ...item,
+                                doseMgPerUse: Number.isFinite(val) && val > 0 ? val : 0,
+                              });
+                            }}
+                            className="ml-1.5 w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-bold text-slate-900"
+                          />
+                        </label>
+                        <label className="text-xs font-bold text-slate-600">
+                          Conc (mg/mL)
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="—"
+                            value={item.concentrationMgPerMl ?? ''}
+                            onChange={(e) => {
+                              const val = parseFloat(e.target.value);
+                              onUpdatePlanItem({
+                                ...item,
+                                concentrationMgPerMl:
+                                  Number.isFinite(val) && val > 0 ? val : undefined,
+                              });
+                            }}
+                            className="ml-1.5 w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-bold text-slate-900"
+                          />
+                        </label>
+                      </>
                     )}
 
                     <label className="text-xs font-bold text-slate-600">
