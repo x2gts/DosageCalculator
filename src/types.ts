@@ -34,6 +34,8 @@ export type DosingSchedule =
 
 export type TextSizeMode = 'normal' | 'large' | 'xlarge';
 
+export type ThemeMode = 'cream' | 'dark';
+
 export interface MedicationPreset {
   id: string;
   name: string;

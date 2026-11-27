@@ -3,6 +3,7 @@ import type {
   MedicationPreset,
   PriceItem,
   TextSizeMode,
+  ThemeMode,
   WeeklyPlanItem,
 } from '../types';
 
@@ -12,6 +13,7 @@ const STORAGE_KEYS = {
   prices: 'caredose_prices_v1',
   weeklyPlan: 'dosagecalculator_weekly_plan_v1',
   textSize: 'caredose_text_size_v1',
+  themeMode: 'dosagecalculator_theme_v1',
   usdToGbpRate: 'caredose_usd_to_gbp_rate_v1',
 } as const;
 
@@ -126,6 +128,21 @@ export function loadTextSize(): TextSizeMode {
 
 export function saveTextSize(mode: TextSizeMode): void {
   safeWrite(STORAGE_KEYS.textSize, mode);
+}
+
+export function loadThemeMode(): ThemeMode {
+  return safeRead<ThemeMode>(STORAGE_KEYS.themeMode, 'cream');
+}
+
+export function saveThemeMode(mode: ThemeMode): void {
+  safeWrite(STORAGE_KEYS.themeMode, mode);
+  if (typeof document !== 'undefined') {
+    try {
+      document.cookie = `dc_theme=${encodeURIComponent(mode)}; max-age=31536000; path=/; SameSite=Lax`;
+    } catch {
+      // Ignore cookie errors
+    }
+  }
 }
 
 export function loadUsdToGbpRate(): number {

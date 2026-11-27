@@ -153,9 +153,9 @@ export function SyringeVisual({ units, volumeMl, capacity, valid }: SyringeVisua
             width={barrelWidth}
             height={barrelHeight}
             rx="4"
-            fill="#F8FAFC"
-            stroke="#475569"
-            strokeWidth="2"
+            fill="var(--subtle)"
+            stroke="var(--muted)"
+            strokeWidth="1.8"
           />
 
           {/* Liquid fill inside barrel */}
@@ -240,8 +240,8 @@ export function SyringeVisual({ units, volumeMl, capacity, valid }: SyringeVisua
           {ticks.map(({ u, kind }) => {
             const x = barrelLeft + (u / capacity) * barrelWidth;
             const tickLen = kind === 'major' ? 22 : kind === 'medium' ? 15 : 9;
-            const strokeColor = kind === 'major' ? '#0F172A' : '#475569';
-            const strokeW = kind === 'major' ? 2 : 1.2;
+            const strokeColor = kind === 'major' ? 'var(--ink)' : 'var(--muted)';
+            const strokeW = kind === 'major' ? 1.8 : 1.1;
 
             return (
               <g key={u}>
@@ -258,9 +258,9 @@ export function SyringeVisual({ units, volumeMl, capacity, valid }: SyringeVisua
                     x={x}
                     y={barrelBottom + 21}
                     textAnchor="middle"
-                    fill="#0F172A"
+                    fill="var(--ink)"
                     fontSize="12.5"
-                    fontWeight="700"
+                    fontWeight="600"
                   >
                     {u}
                   </text>
@@ -274,9 +274,9 @@ export function SyringeVisual({ units, volumeMl, capacity, valid }: SyringeVisua
             x={barrelLeft + barrelWidth / 2}
             y={175}
             textAnchor="middle"
-            fill="#475569"
+            fill="var(--muted)"
             fontSize="12"
-            fontWeight="600"
+            fontWeight="500"
           >
             Insulin Syringe Markings (U-100 Units)
           </text>

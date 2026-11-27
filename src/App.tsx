@@ -4,10 +4,11 @@ import {
   CalendarRange,
   DatabaseBackup,
   Download,
-  HeartPulse,
+  Moon,
   NotebookPen,
   PoundSterling,
   ShieldCheck,
+  Sun,
   Upload,
   X,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import type {
   MedicationPreset,
   PriceItem,
   TextSizeMode,
+  ThemeMode,
   WeeklyPlanItem,
 } from './types';
 import {
@@ -24,14 +26,17 @@ import {
   loadPresets,
   loadPriceItems,
   loadTextSize,
+  loadThemeMode,
   loadWeeklyPlan,
   saveDiaryEntries,
   savePresets,
   savePriceItems,
   saveTextSize,
+  saveThemeMode,
   saveWeeklyPlan,
   type BackupPayload,
 } from './utils/storage';
+import { BrandLogo } from './components/BrandLogo';
 import { DosageCalculator, type CalculatorPrefill } from './components/DosageCalculator';
 import { DosageDiary } from './components/DosageDiary';
 import { PriceCalculator } from './components/PriceCalculator';
@@ -42,6 +47,7 @@ type ActiveTab = 'calculator' | 'diary' | 'prices' | 'weekly';
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('calculator');
   const [textSize, setTextSize] = useState<TextSizeMode>(() => loadTextSize());
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
   const [presets, setPresets] = useState<MedicationPreset[]>(() => loadPresets());
   const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>(() => loadDiaryEntries());
   const [priceItems, setPriceItems] = useState<PriceItem[]>(() => loadPriceItems());
@@ -60,6 +66,13 @@ export default function App() {
     html.classList.add(`text-scale-${textSize}`);
     saveTextSize(textSize);
   }, [textSize]);
+
+  // Sync Cream + Teal / Search Dark + Teal theme class
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle('theme-dark', themeMode === 'dark');
+    saveThemeMode(themeMode);
+  }, [themeMode]);
 
   useEffect(() => {
     savePresets(presets);
@@ -208,27 +221,77 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-12">
-      {/* Top Header */}
+      {/* Top Header (Search-inspired minimalist header with Logo #6 + Cream/Dark toggle) */}
       <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-[#F6F5F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3.5">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs sm:h-11 sm:w-11 sm:rounded-2xl">
-              <HeartPulse className="h-4 w-4 sm:h-6 sm:w-6" />
-            </div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <BrandLogo size={28} className="shrink-0" />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-xl">
-                DosageCalculator
+              <h1 className="truncate text-lg font-light tracking-tight text-slate-900 sm:text-xl">
+                dosage
               </h1>
-              <p className="hidden text-xs font-medium text-slate-600 sm:block">
-                U-100 Syringe Calculator · Diary · Price Companion
-              </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          {/* Desktop Navigation Pills inline in header */}
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    isActive
+                      ? 'bg-teal-700 text-white shadow-2xs'
+                      : 'text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                  }`}
+                >
+                  <span>{item.shortLabel}</span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[11px] font-bold ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Light (Cream + Teal) / Dark (Search Dark + Teal) Toggle */}
+            <button
+              type="button"
+              onClick={() => setThemeMode((m) => (m === 'cream' ? 'dark' : 'cream'))}
+              title={
+                themeMode === 'dark'
+                  ? 'Switch to Cream + Teal theme'
+                  : 'Switch to Search Dark + Teal theme'
+              }
+              aria-label="Toggle light and dark theme"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition cursor-pointer sm:px-3 sm:text-xs"
+            >
+              {themeMode === 'dark' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-teal-700" />
+                  <span className="hidden sm:inline">cream</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-teal-700" />
+                  <span className="hidden sm:inline">dark</span>
+                </>
+              )}
+            </button>
+
             {/* Accessible Text Size Switcher */}
             <div
-              className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs sm:rounded-xl sm:p-1"
+              className="inline-flex items-center rounded-full border border-slate-200 bg-white p-0.5 shadow-2xs"
               role="group"
               aria-label="Text size"
             >
@@ -244,7 +307,7 @@ export default function App() {
                   type="button"
                   onClick={() => setTextSize(mode)}
                   title={`Set text size to ${mode}`}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold transition cursor-pointer sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition cursor-pointer sm:px-2.5 sm:py-1 sm:text-xs ${
                     textSize === mode
                       ? 'bg-teal-700 text-white'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -262,46 +325,12 @@ export default function App() {
                 setShowBackupModal(true);
               }}
               aria-label="Backup and Restore"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer sm:rounded-xl sm:px-3 sm:py-2"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer sm:px-3"
             >
-              <DatabaseBackup className="h-4 w-4 text-teal-700" />
-              <span className="hidden sm:inline">Backup</span>
+              <DatabaseBackup className="h-3.5 w-3.5 text-teal-700" />
+              <span className="hidden lg:inline">backup</span>
             </button>
           </div>
-        </div>
-
-        {/* Desktop Navigation Tabs */}
-        <div className="hidden md:block border-t border-slate-200/70 bg-white/80">
-          <nav className="mx-auto flex max-w-6xl gap-2 px-6 py-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer ${
-                    isActive
-                      ? 'bg-teal-700 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
         </div>
       </header>
 
