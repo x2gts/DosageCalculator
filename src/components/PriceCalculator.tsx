@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
+  FolderOpen,
   Plus,
   PoundSterling,
   Search,
@@ -40,6 +41,12 @@ import {
   SAMPLE_PRICE_ITEMS,
   saveUsdToGbpRate,
 } from '../utils/storage';
+import {
+  deleteDocumentRecord,
+  loadSavedDocuments,
+  saveDocumentRecord,
+  type SavedDocumentRecord,
+} from '../utils/spreadsheetStore';
 
 interface PriceCalculatorProps {
   priceItems: PriceItem[];
@@ -78,11 +85,18 @@ export function PriceCalculator({
   // Spreadsheet import review state (supports selecting multiple sheets & uploading multiple files)
   const [spreadsheetPreview, setSpreadsheetPreview] =
     useState<SpreadsheetParseResult | null>(null);
+  const [activeDocId, setActiveDocId] = useState<string | null>(null);
+  const [savedDocs, setSavedDocs] = useState<SavedDocumentRecord[]>([]);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
   const [includedSheetIndices, setIncludedSheetIndices] = useState<Set<number>>(new Set());
   const [sheetMappings, setSheetMappings] = useState<Record<number, SheetColumnMapping>>({});
   const [excludedRowKeys, setExcludedRowKeys] = useState<Set<string>>(new Set());
   const [sheetPreviewMode, setSheetPreviewMode] = useState<'active' | 'all-selected'>('active');
+
+  // Load remembered spreadsheets & PDFs from browser storage on mount
+  useEffect(() => {
+    void loadSavedDocuments().then(setSavedDocs);
+  }, []);
 
   // PDF import review state
   const [pdfPreview, setPdfPreview] = useState<PdfParseResult | null>(null);
@@ -109,6 +123,7 @@ export function PriceCalculator({
   // Active Calculator inputs (supports GBP or USD with 1-click conversion)
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [calcName, setCalcName] = useState<string>('Custom Vial');
+  const [showProductSuggestions, setShowProductSuggestions] = useState(false);
   const [calcPrice, setCalcPrice] = useState<string>('89.50');
   const [calcCurrency, setCalcCurrency] = useState<CurrencyCode>('GBP');
   const [calcTotalMg, setCalcTotalMg] = useState<string>('10');
@@ -344,25 +359,61 @@ export function PriceCalculator({
           combinedSheets.forEach((_, idx) => autoIncluded.add(idx));
         }
 
-        setSpreadsheetPreview({ fileName: mergedLabel, sheets: combinedSheets });
+        const previewObj: SpreadsheetParseResult = {
+          fileName: mergedLabel,
+          sheets: combinedSheets,
+        };
+        const existingDoc = savedDocs.find(
+          (d) => d.kind === 'spreadsheet' && d.fileName === mergedLabel
+        );
+        const docId = existingDoc?.id ?? `sheet-doc-${Date.now()}`;
+
+        setSpreadsheetPreview(previewObj);
+        setActiveDocId(docId);
         setActiveSheetIdx(0);
         setSheetMappings(initialMappings);
         setIncludedSheetIndices(autoIncluded);
         setExcludedRowKeys(new Set());
         setSheetPreviewMode(combinedSheets.length > 1 ? 'all-selected' : 'active');
+
+        // Persist workbook in browser storage so it is remembered across visits
+        const record: SavedDocumentRecord = {
+          id: docId,
+          kind: 'spreadsheet',
+          fileName: mergedLabel,
+          savedAt: new Date().toISOString(),
+          preview: previewObj,
+          includedSheetIndices: Array.from(autoIncluded),
+          sheetMappings: initialMappings,
+        };
+        await saveDocumentRecord(record);
+        setSavedDocs(await loadSavedDocuments());
       } else if (spreadsheetNames.length > 0) {
         setParseError('No readable rows were found in the uploaded spreadsheet(s).');
       }
 
       if (pdfNames.length > 0) {
-        setPdfPreview({
+        const pdfObj: PdfParseResult = {
           fileName: pdfNames.length === 1 ? pdfNames[0] : `${pdfNames.length} PDF files`,
           pageCount: combinedPdfPages,
           rawLines: combinedPdfLines,
           extractedItems: combinedPdfItems,
-        });
+        };
+        setPdfPreview(pdfObj);
         setPdfSelectedIds(new Set(combinedPdfItems.map((i) => i.id)));
         setShowRawPdfLines(combinedPdfItems.length === 0);
+
+        const existingPdf = savedDocs.find(
+          (d) => d.kind === 'pdf' && d.fileName === pdfObj.fileName
+        );
+        await saveDocumentRecord({
+          id: existingPdf?.id ?? `pdf-doc-${Date.now()}`,
+          kind: 'pdf',
+          fileName: pdfObj.fileName,
+          savedAt: new Date().toISOString(),
+          preview: pdfObj,
+        });
+        setSavedDocs(await loadSavedDocuments());
       }
     } catch (err) {
       setParseError(
@@ -374,6 +425,69 @@ export function PriceCalculator({
       setIsParsing(false);
     }
   };
+
+  // Keep remembered spreadsheet's selected sheets & mappings persisted as user tweaks them
+  useEffect(() => {
+    if (!spreadsheetPreview || !activeDocId) return;
+    const record: SavedDocumentRecord = {
+      id: activeDocId,
+      kind: 'spreadsheet',
+      fileName: spreadsheetPreview.fileName,
+      savedAt: new Date().toISOString(),
+      preview: spreadsheetPreview,
+      includedSheetIndices: Array.from(includedSheetIndices),
+      sheetMappings,
+    };
+    void saveDocumentRecord(record).then(() => loadSavedDocuments().then(setSavedDocs));
+  }, [spreadsheetPreview, activeDocId, includedSheetIndices, sheetMappings]);
+
+  const handleReopenSavedDocument = (doc: SavedDocumentRecord) => {
+    setParseError(null);
+    setImportSuccessMsg(null);
+    if (doc.kind === 'spreadsheet') {
+      setPdfPreview(null);
+      setSpreadsheetPreview(doc.preview);
+      setActiveDocId(doc.id);
+      setActiveSheetIdx(0);
+      setIncludedSheetIndices(new Set(doc.includedSheetIndices));
+      setSheetMappings(doc.sheetMappings);
+      setExcludedRowKeys(new Set());
+      setSheetPreviewMode(doc.preview.sheets.length > 1 ? 'all-selected' : 'active');
+    } else {
+      setSpreadsheetPreview(null);
+      setActiveDocId(null);
+      setPdfPreview(doc.preview);
+      setPdfSelectedIds(new Set(doc.preview.extractedItems.map((i) => i.id)));
+      setShowRawPdfLines(doc.preview.extractedItems.length === 0);
+    }
+  };
+
+  const handleDeleteSavedDocument = async (id: string) => {
+    await deleteDocumentRecord(id);
+    if (activeDocId === id) {
+      setActiveDocId(null);
+    }
+    setSavedDocs(await loadSavedDocuments());
+  };
+
+  // Autofill suggestions for "Selected Product" from saved price list & open spreadsheets
+  const productAutofillSuggestions = useMemo(() => {
+    const q = calcName.trim().toLowerCase();
+    const pool: PriceItem[] = [...priceItems];
+    // Also include currently open spreadsheet preview rows if not yet imported
+    if (allSelectedSpreadsheetRows.length > 0 && pool.length === 0) {
+      pool.push(...allSelectedSpreadsheetRows.map((r) => r.item));
+    }
+    if (!q) return pool.slice(0, 8);
+    return pool
+      .filter(
+        (item) =>
+          item.name.toLowerCase().includes(q) ||
+          (item.supplier && item.supplier.toLowerCase().includes(q)) ||
+          (item.sourceFile && item.sourceFile.toLowerCase().includes(q))
+      )
+      .slice(0, 10);
+  }, [calcName, priceItems, allSelectedSpreadsheetRows]);
 
   const handleToggleSheetIncluded = (idx: number) => {
     setIncludedSheetIndices((prev) => {
@@ -672,9 +786,62 @@ export function PriceCalculator({
           </p>
           <p className="mt-1 text-sm text-slate-600">
             Supports <strong>Excel (.xlsx, .xls)</strong> (multiple sheets), <strong>CSV</strong>,
-            and <strong>PDF (.pdf)</strong>
+            and <strong>PDF (.pdf)</strong> · Automatically remembered in this browser
           </p>
         </div>
+
+        {/* Remembered Spreadsheets & PDFs (saved in browser storage) */}
+        {savedDocs.length > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <FolderOpen className="h-4 w-4 text-teal-700" />
+                Remembered Spreadsheets &amp; PDFs ({savedDocs.length})
+              </span>
+              <span className="text-[11px] font-medium text-slate-500">
+                Saved automatically on this device
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {savedDocs.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="inline-flex items-center rounded-xl border border-slate-200 bg-white shadow-2xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleReopenSavedDocument(doc)}
+                    className="flex items-center gap-2 px-3 py-2 text-left hover:bg-teal-50/70 rounded-l-xl transition cursor-pointer"
+                  >
+                    {doc.kind === 'spreadsheet' ? (
+                      <FileSpreadsheet className="h-4 w-4 shrink-0 text-amber-700" />
+                    ) : (
+                      <FileText className="h-4 w-4 shrink-0 text-teal-700" />
+                    )}
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">{doc.fileName}</div>
+                      <div className="text-[11px] text-slate-500">
+                        {doc.kind === 'spreadsheet'
+                          ? `${doc.preview.sheets.length} ${doc.preview.sheets.length === 1 ? 'sheet' : 'sheets'}`
+                          : `${doc.preview.pageCount} ${doc.preview.pageCount === 1 ? 'page' : 'pages'}`}{' '}
+                        · Tap to re-open
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteSavedDocument(doc.id)}
+                    title={`Forget ${doc.fileName}`}
+                    aria-label={`Remove remembered file ${doc.fileName}`}
+                    className="mr-1 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {parseError && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-900">
@@ -1260,16 +1427,71 @@ export function PriceCalculator({
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">
-              Selected Product
-            </label>
+          <div className="relative">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold text-slate-700">
+                Selected Product
+              </label>
+              {priceItems.length > 0 && (
+                <span className="text-[11px] font-semibold text-teal-700">
+                  Type to autofill from {priceItems.length} spreadsheet items
+                </span>
+              )}
+            </div>
             <input
               type="text"
               value={calcName}
-              onChange={(e) => setCalcName(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900"
+              onFocus={() => setShowProductSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowProductSuggestions(false), 180)}
+              onChange={(e) => {
+                setCalcName(e.target.value);
+                setShowProductSuggestions(true);
+              }}
+              placeholder="Start typing a product from your spreadsheet..."
+              className="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-teal-600 focus:outline-none"
             />
+            {showProductSuggestions && productAutofillSuggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl border-2 border-teal-600 bg-white shadow-lg divide-y divide-slate-100">
+                {productAutofillSuggestions.map((item) => {
+                  const curr: CurrencyCode = item.currency ?? 'GBP';
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSelectItemIntoCalculator(item);
+                        setShowProductSuggestions(false);
+                      }}
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-teal-50 transition cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-slate-900">
+                          {item.name}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-500">
+                          {[
+                            item.totalMg ? `${item.totalMg} mg` : null,
+                            item.sourceFile,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || 'Saved price item'}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-extrabold ${
+                          curr === 'USD'
+                            ? 'bg-indigo-100 text-indigo-800'
+                            : 'bg-teal-100 text-teal-800'
+                        }`}
+                      >
+                        {formatCurrency(item.priceGbp, curr)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

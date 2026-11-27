@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Calculator,
+  CalendarRange,
   DatabaseBackup,
   Download,
   HeartPulse,
@@ -10,24 +11,33 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { DiaryEntry, MedicationPreset, PriceItem, TextSizeMode } from './types';
+import type {
+  DiaryEntry,
+  MedicationPreset,
+  PriceItem,
+  TextSizeMode,
+  WeeklyPlanItem,
+} from './types';
 import {
   buildBackupPayload,
   loadDiaryEntries,
   loadPresets,
   loadPriceItems,
   loadTextSize,
+  loadWeeklyPlan,
   saveDiaryEntries,
   savePresets,
   savePriceItems,
   saveTextSize,
+  saveWeeklyPlan,
   type BackupPayload,
 } from './utils/storage';
 import { DosageCalculator, type CalculatorPrefill } from './components/DosageCalculator';
 import { DosageDiary } from './components/DosageDiary';
 import { PriceCalculator } from './components/PriceCalculator';
+import { WeeklyPlanner } from './components/WeeklyPlanner';
 
-type ActiveTab = 'calculator' | 'diary' | 'prices';
+type ActiveTab = 'calculator' | 'diary' | 'prices' | 'weekly';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('calculator');
@@ -35,6 +45,7 @@ export default function App() {
   const [presets, setPresets] = useState<MedicationPreset[]>(() => loadPresets());
   const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>(() => loadDiaryEntries());
   const [priceItems, setPriceItems] = useState<PriceItem[]>(() => loadPriceItems());
+  const [weeklyPlan, setWeeklyPlan] = useState<WeeklyPlanItem[]>(() => loadWeeklyPlan());
   const [calculatorPrefill, setCalculatorPrefill] = useState<CalculatorPrefill | null>(null);
 
   // Backup modal state
@@ -61,6 +72,10 @@ export default function App() {
   useEffect(() => {
     savePriceItems(priceItems);
   }, [priceItems]);
+
+  useEffect(() => {
+    saveWeeklyPlan(weeklyPlan);
+  }, [weeklyPlan]);
 
   const handleSavePreset = (preset: MedicationPreset) => {
     setPresets((prev) => {
@@ -116,12 +131,12 @@ export default function App() {
   };
 
   const handleDownloadBackup = () => {
-    const payload = buildBackupPayload(presets, diaryEntries, priceItems);
+    const payload = buildBackupPayload(presets, diaryEntries, priceItems, weeklyPlan);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `caredose-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `dosagecalculator-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setBackupMessage('Backup file downloaded safely.');
@@ -134,10 +149,25 @@ export default function App() {
       if (Array.isArray(data.presets)) setPresets(data.presets);
       if (Array.isArray(data.diary)) setDiaryEntries(data.diary);
       if (Array.isArray(data.prices)) setPriceItems(data.prices);
+      if (Array.isArray(data.weeklyPlan)) setWeeklyPlan(data.weeklyPlan);
       setBackupMessage('Backup restored successfully!');
     } catch {
-      setBackupMessage('Could not read backup file. Please select a valid CareDose JSON backup.');
+      setBackupMessage(
+        'Could not read backup file. Please select a valid DosageCalculator JSON backup.'
+      );
     }
+  };
+
+  const handleAddWeeklyPlanItem = (item: WeeklyPlanItem) => {
+    setWeeklyPlan((prev) => [item, ...prev]);
+  };
+
+  const handleUpdateWeeklyPlanItem = (updated: WeeklyPlanItem) => {
+    setWeeklyPlan((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+  };
+
+  const handleDeleteWeeklyPlanItem = (id: string) => {
+    setWeeklyPlan((prev) => prev.filter((item) => item.id !== id));
   };
 
   const navItems: Array<{
@@ -167,6 +197,13 @@ export default function App() {
       icon: PoundSterling,
       badge: priceItems.length > 0 ? priceItems.length : undefined,
     },
+    {
+      id: 'weekly',
+      label: 'Weekly Plan',
+      shortLabel: 'Weekly',
+      icon: CalendarRange,
+      badge: weeklyPlan.length > 0 ? weeklyPlan.length : undefined,
+    },
   ];
 
   return (
@@ -179,9 +216,11 @@ export default function App() {
               <HeartPulse className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">CareDose</h1>
+              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+                DosageCalculator
+              </h1>
               <p className="text-xs font-medium text-slate-600">
-                U-100 Dosage Calculator · Diary · GBP Price Companion
+                U-100 Syringe Calculator · Diary · Price Companion
               </p>
             </div>
           </div>
@@ -299,6 +338,16 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'weekly' && (
+          <WeeklyPlanner
+            planItems={weeklyPlan}
+            spreadsheetItems={priceItems}
+            onAddPlanItem={handleAddWeeklyPlanItem}
+            onUpdatePlanItem={handleUpdateWeeklyPlanItem}
+            onDeletePlanItem={handleDeleteWeeklyPlanItem}
+          />
+        )}
+
         {/* Medical Safety & Privacy Footer */}
         <footer className="no-print mt-10 rounded-2xl border border-slate-200 bg-white/80 p-4 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
@@ -315,7 +364,7 @@ export default function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;

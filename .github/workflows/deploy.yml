@@ -1,4 +1,4 @@
-name: Deploy CareDose to GitHub Pages
+name: Deploy DosageCalculator to GitHub Pages
 
 on:
   push:

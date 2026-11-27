@@ -1,6 +1,7 @@
 node_modules/
 dist/
 CareDose.html
+DosageCalculator.html
 *.tsbuildinfo
 *.local
 .DS_Store

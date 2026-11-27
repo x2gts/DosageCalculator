@@ -83,6 +83,22 @@ export interface PriceItem {
   notes?: string;
 }
 
+export interface WeeklyPlanItem {
+  id: string;
+  name: string;
+  source: 'spreadsheet' | 'custom';
+  priceAmount: number;
+  currency: CurrencyCode;
+  pricingMode: 'by-mg' | 'per-pack';
+  totalMgPerPack?: number;
+  packCount: number;
+  doseMgPerUse?: number;
+  usesPerPack?: number;
+  dosesPerWeek: number;
+  concentrationMgPerMl?: number;
+  notes?: string;
+}
+
 export interface DosageCalculationInput {
   doseValue: number;
   doseUnit: DoseUnit;

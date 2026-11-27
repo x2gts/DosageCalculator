@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:standalone": "tsc -b && vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'CareDose.html')\"",
+    "build:standalone": "tsc -b && vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'DosageCalculator.html')\"",
     "preview": "vite preview",
     "test": "vitest run"
   },

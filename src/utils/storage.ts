@@ -1,9 +1,16 @@
-import type { DiaryEntry, MedicationPreset, PriceItem, TextSizeMode } from '../types';
+import type {
+  DiaryEntry,
+  MedicationPreset,
+  PriceItem,
+  TextSizeMode,
+  WeeklyPlanItem,
+} from '../types';
 
 const STORAGE_KEYS = {
   presets: 'caredose_presets_v1',
   diary: 'caredose_diary_v1',
   prices: 'caredose_prices_v1',
+  weeklyPlan: 'dosagecalculator_weekly_plan_v1',
   textSize: 'caredose_text_size_v1',
   usdToGbpRate: 'caredose_usd_to_gbp_rate_v1',
 } as const;
@@ -129,7 +136,22 @@ export function loadUsdToGbpRate(): number {
 export function saveUsdToGbpRate(rate: number): void {
   if (Number.isFinite(rate) && rate > 0) {
     safeWrite(STORAGE_KEYS.usdToGbpRate, rate);
+    if (typeof document !== 'undefined') {
+      try {
+        document.cookie = `dc_usd_gbp_rate=${encodeURIComponent(String(rate))}; max-age=31536000; path=/; SameSite=Lax`;
+      } catch {
+        // Ignore cookie errors
+      }
+    }
   }
+}
+
+export function loadWeeklyPlan(): WeeklyPlanItem[] {
+  return safeRead<WeeklyPlanItem[]>(STORAGE_KEYS.weeklyPlan, []);
+}
+
+export function saveWeeklyPlan(items: WeeklyPlanItem[]): void {
+  safeWrite(STORAGE_KEYS.weeklyPlan, items);
 }
 
 export interface BackupPayload {
@@ -138,12 +160,14 @@ export interface BackupPayload {
   presets: MedicationPreset[];
   diary: DiaryEntry[];
   prices: PriceItem[];
+  weeklyPlan?: WeeklyPlanItem[];
 }
 
 export function buildBackupPayload(
   presets: MedicationPreset[],
   diary: DiaryEntry[],
-  prices: PriceItem[]
+  prices: PriceItem[],
+  weeklyPlan: WeeklyPlanItem[] = []
 ): BackupPayload {
   return {
     version: 1,
@@ -151,6 +175,7 @@ export function buildBackupPayload(
     presets,
     diary,
     prices,
+    weeklyPlan,
   };
 }
 
