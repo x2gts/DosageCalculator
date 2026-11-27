@@ -4,10 +4,7 @@ import {
   BookmarkPlus,
   Calculator,
   CheckCircle2,
-  FlaskConical,
   Info,
-  NotebookPen,
-  Syringe,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -102,6 +99,7 @@ export function DosageCalculator({
   const [logNotes, setLogNotes] = useState<string>('');
   const [justLoggedBanner, setJustLoggedBanner] = useState(false);
   const [presetSavedBanner, setPresetSavedBanner] = useState(false);
+  const [showDetailedSyringe, setShowDetailedSyringe] = useState(false);
 
   // Apply external prefill (e.g. from Price Calculator)
   useEffect(() => {
@@ -272,27 +270,17 @@ export function DosageCalculator({
         </div>
       )}
 
-      {/* Main Two-Column Calculator */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Inputs */}
-        <section className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
-              <FlaskConical className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">1. Enter Vial &amp; Dose</h2>
-              <p className="text-xs text-slate-600">U-100 insulin syringe (100 units = 1 mL)</p>
-            </div>
-          </div>
-
+      {/* Main Two-Column Calculator (Search-inspired minimalist layout) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {/* Left: Clean Hairline-Divided Custom Inputs */}
+        <section className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
           {/* Medication Name */}
-          <div>
+          <div className="px-5 py-4">
             <label
               htmlFor="calc-med-name"
-              className="mb-1.5 block text-sm font-bold text-slate-800"
+              className="mb-1 block text-xs text-slate-500"
             >
-              Medication Name
+              medication name
             </label>
             <input
               id="calc-med-name"
@@ -300,50 +288,47 @@ export function DosageCalculator({
               value={medicationName}
               onChange={(e) => setMedicationName(e.target.value)}
               placeholder="e.g. Morning Medication Vial"
-              className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
+              className="w-full bg-transparent text-base font-normal text-slate-900 focus:outline-none"
             />
           </div>
 
-          {/* Vial Concentration Mode Toggle */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          {/* Vial Concentration (Direct mg/mL vs Total mg ÷ mL) */}
+          <div className="px-5 py-4 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-slate-900">Vial Concentration</span>
-              <div className="inline-flex rounded-lg bg-slate-200/80 p-1">
+              <span className="text-xs text-slate-500">vial concentration</span>
+              <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setConcentrationMode('direct')}
-                  className={`rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                  className={`rounded-full px-3 py-0.5 transition cursor-pointer ${
                     concentrationMode === 'direct'
-                      ? 'bg-white text-teal-900 shadow-xs'
+                      ? 'bg-teal-700 text-white font-medium'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Direct (mg/mL)
+                  direct (mg/mL)
                 </button>
                 <button
                   type="button"
                   onClick={() => setConcentrationMode('vial')}
-                  className={`rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                  className={`rounded-full px-3 py-0.5 transition cursor-pointer ${
                     concentrationMode === 'vial'
-                      ? 'bg-white text-teal-900 shadow-xs'
+                      ? 'bg-teal-700 text-white font-medium'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Total mg ÷ mL
+                  total mg ÷ mL
                 </button>
               </div>
             </div>
 
             {concentrationMode === 'direct' ? (
-              <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label
-                    htmlFor="direct-conc"
-                    className="mb-1 block text-sm font-semibold text-slate-700"
-                  >
-                    Concentration on vial label (mg/mL)
+                  <label htmlFor="direct-conc" className="block text-xs text-slate-500">
+                    concentration
                   </label>
-                  <div className="relative">
+                  <div className="mt-1 flex items-baseline gap-1.5 border-b border-slate-200 pb-1 focus-within:border-teal-600">
                     <input
                       id="direct-conc"
                       type="number"
@@ -352,23 +337,18 @@ export function DosageCalculator({
                       inputMode="decimal"
                       value={directConcentration}
                       onChange={(e) => setDirectConcentration(e.target.value)}
-                      placeholder="e.g. 5"
-                      className="w-full rounded-xl border-2 border-slate-300 bg-white py-2.5 pl-3.5 pr-20 text-lg font-bold text-slate-900 focus:border-teal-600 focus:outline-none"
+                      placeholder="5"
+                      className="w-full bg-transparent text-xl font-light tabular-nums text-slate-900 focus:outline-none"
                     />
-                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">
-                      mg/mL
-                    </span>
+                    <span className="shrink-0 text-xs text-slate-500">mg/mL</span>
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="optional-vial-vol"
-                    className="mb-1 block text-xs font-semibold text-slate-600"
-                  >
-                    Optional: Vial total volume (mL) — for doses per vial &amp; cost
+                  <label htmlFor="optional-vial-vol" className="block text-xs text-slate-500">
+                    vial volume (opt.)
                   </label>
-                  <div className="relative">
+                  <div className="mt-1 flex items-baseline gap-1.5 border-b border-slate-200 pb-1 focus-within:border-teal-600">
                     <input
                       id="optional-vial-vol"
                       type="number"
@@ -377,26 +357,21 @@ export function DosageCalculator({
                       inputMode="decimal"
                       value={vialVolumeMl}
                       onChange={(e) => setVialVolumeMl(e.target.value)}
-                      placeholder="e.g. 2"
-                      className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-3.5 pr-14 text-sm font-semibold text-slate-900 focus:border-teal-600 focus:outline-none"
+                      placeholder="2"
+                      className="w-full bg-transparent text-xl font-light tabular-nums text-slate-900 focus:outline-none"
                     />
-                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
-                      mL
-                    </span>
+                    <span className="shrink-0 text-xs text-slate-500">mL</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label
-                      htmlFor="vial-total-mg"
-                      className="mb-1 block text-xs font-bold text-slate-700"
-                    >
-                      Total mg in vial
+                    <label htmlFor="vial-total-mg" className="block text-xs text-slate-500">
+                      total mg in vial
                     </label>
-                    <div className="relative">
+                    <div className="mt-1 flex items-baseline gap-1.5 border-b border-slate-200 pb-1 focus-within:border-teal-600">
                       <input
                         id="vial-total-mg"
                         type="number"
@@ -406,22 +381,17 @@ export function DosageCalculator({
                         value={vialTotalMg}
                         onChange={(e) => setVialTotalMg(e.target.value)}
                         placeholder="10"
-                        className="w-full rounded-xl border-2 border-slate-300 bg-white py-2.5 pl-3 pr-11 text-base font-bold text-slate-900 focus:border-teal-600 focus:outline-none"
+                        className="w-full bg-transparent text-xl font-light tabular-nums text-slate-900 focus:outline-none"
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
-                        mg
-                      </span>
+                      <span className="shrink-0 text-xs text-slate-500">mg</span>
                     </div>
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="vial-vol-ml"
-                      className="mb-1 block text-xs font-bold text-slate-700"
-                    >
-                      Liquid volume (mL)
+                    <label htmlFor="vial-vol-ml" className="block text-xs text-slate-500">
+                      liquid volume
                     </label>
-                    <div className="relative">
+                    <div className="mt-1 flex items-baseline gap-1.5 border-b border-slate-200 pb-1 focus-within:border-teal-600">
                       <input
                         id="vial-vol-ml"
                         type="number"
@@ -431,41 +401,36 @@ export function DosageCalculator({
                         value={vialVolumeMl}
                         onChange={(e) => setVialVolumeMl(e.target.value)}
                         placeholder="2"
-                        className="w-full rounded-xl border-2 border-slate-300 bg-white py-2.5 pl-3 pr-11 text-base font-bold text-slate-900 focus:border-teal-600 focus:outline-none"
+                        className="w-full bg-transparent text-xl font-light tabular-nums text-slate-900 focus:outline-none"
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
-                        mL
-                      </span>
+                      <span className="shrink-0 text-xs text-slate-500">mL</span>
                     </div>
                   </div>
                 </div>
                 {result.concentrationMgPerMl > 0 && (
-                  <div className="rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900 border border-teal-200">
-                    Calculated concentration:{' '}
-                    <span className="font-bold">
-                      {formatNumber(result.concentrationMgPerMl, 3)} mg/mL
-                    </span>
-                  </div>
+                  <p className="text-xs text-teal-800">
+                    = {formatNumber(result.concentrationMgPerMl, 3)} mg/mL
+                  </p>
                 )}
               </div>
             )}
           </div>
 
-          {/* Desired Dose Input */}
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="desired-dose" className="text-sm font-bold text-slate-800">
-                Prescribed Dose to Inject
+          {/* Prescribed Dose (mg / mcg + quick pills) */}
+          <div className="px-5 py-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="desired-dose" className="text-xs text-slate-500">
+                prescribed dose
               </label>
-              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-xs">
                 {(['mg', 'mcg'] as DoseUnit[]).map((u) => (
                   <button
                     key={u}
                     type="button"
                     onClick={() => setDoseUnit(u)}
-                    className={`rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                    className={`rounded-full px-3 py-0.5 transition cursor-pointer ${
                       doseUnit === u
-                        ? 'bg-teal-700 text-white'
+                        ? 'bg-teal-700 text-white font-medium'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -475,7 +440,7 @@ export function DosageCalculator({
               </div>
             </div>
 
-            <div className="relative">
+            <div className="flex items-baseline gap-2 border-b border-slate-200 pb-1 focus-within:border-teal-600">
               <input
                 id="desired-dose"
                 type="number"
@@ -484,25 +449,23 @@ export function DosageCalculator({
                 inputMode="decimal"
                 value={doseValue}
                 onChange={(e) => setDoseValue(e.target.value)}
-                placeholder="e.g. 2.5"
-                className="w-full rounded-xl border-2 border-slate-300 bg-white py-3 pl-4 pr-16 text-xl font-bold text-slate-900 focus:border-teal-600 focus:outline-none"
+                placeholder="2.5"
+                className="w-full bg-transparent text-2xl font-light tabular-nums text-slate-900 focus:outline-none"
               />
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-500">
-                {doseUnit}
-              </span>
+              <span className="text-xs text-slate-500">{doseUnit}</span>
             </div>
 
             {doseUnit === 'mg' && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {QUICK_DOSES_MG.map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => setDoseValue(String(q))}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition cursor-pointer ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs transition cursor-pointer ${
                       parseFloat(doseValue) === q
-                        ? 'border-teal-600 bg-teal-700 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400'
+                        ? 'bg-teal-700 text-white font-medium'
+                        : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {q} mg
@@ -512,170 +475,166 @@ export function DosageCalculator({
             )}
           </div>
 
-          {/* Syringe Capacity */}
-          <div>
-            <span className="mb-1.5 block text-sm font-bold text-slate-800">
-              U-100 Insulin Syringe Size
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {SYRINGE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setSyringeCapacity(opt.value)}
-                  className={`rounded-xl border-2 p-2.5 text-center transition cursor-pointer ${
-                    syringeCapacity === opt.value
-                      ? 'border-teal-600 bg-teal-50 text-teal-950'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="text-sm font-bold">{opt.label}</div>
-                  <div className="text-xs text-slate-500">{opt.sub}</div>
-                </button>
-              ))}
+          {/* Syringe Capacity & Optional Vial Cost */}
+          <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <span className="mb-1.5 block text-xs text-slate-500">u-100 syringe</span>
+              <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-xs">
+                {SYRINGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setSyringeCapacity(opt.value)}
+                    className={`rounded-full px-3 py-1 transition cursor-pointer ${
+                      syringeCapacity === opt.value
+                        ? 'bg-teal-700 text-white font-medium'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.value}u
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Optional Vial Price in GBP */}
-          <div>
-            <label
-              htmlFor="vial-price-gbp"
-              className="mb-1 block text-sm font-bold text-slate-800"
-            >
-              Optional: Vial Cost (£ GBP)
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-slate-500">
-                £
-              </span>
-              <input
-                id="vial-price-gbp"
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                value={vialPriceGbp}
-                onChange={(e) => setVialPriceGbp(e.target.value)}
-                placeholder="e.g. 85.00"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-8 pr-4 text-base font-semibold text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
+            <div>
+              <label htmlFor="vial-price-gbp" className="block text-xs text-slate-500">
+                vial cost (opt.)
+              </label>
+              <div className="mt-1 flex items-baseline gap-1.5 border-b border-slate-200 pb-1 focus-within:border-teal-600">
+                <span className="text-xs text-slate-500">£</span>
+                <input
+                  id="vial-price-gbp"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={vialPriceGbp}
+                  onChange={(e) => setVialPriceGbp(e.target.value)}
+                  placeholder="85.00"
+                  className="w-full bg-transparent text-lg font-light tabular-nums text-slate-900 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Right: Results & Syringe Visual */}
-        <section className="lg:col-span-7 space-y-5">
-          {/* Primary Result Banner */}
-          <div
-            className={`rounded-2xl border-2 p-5 sm:p-6 shadow-xs ${
-              !result.valid
-                ? 'border-slate-200 bg-white'
-                : result.exceedsOneMl
-                  ? 'border-red-300 bg-red-50/70'
-                  : result.exceedsSyringe
-                    ? 'border-amber-300 bg-amber-50/70'
-                    : 'border-teal-600 bg-gradient-to-br from-teal-700 to-emerald-800 text-white'
-            }`}
-          >
+        {/* Right: Serene Unified Draw Card + Minimal Syringe Gauge + Log Pill */}
+        <section className="lg:col-span-6 space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
             {result.valid ? (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+              <>
+                <div className="flex items-end justify-between gap-4">
                   <div>
-                    <div
-                      className={`flex items-center gap-2 text-xs font-bold tracking-wider uppercase ${
-                        result.exceedsSyringe ? 'text-slate-700' : 'text-teal-100'
-                      }`}
-                    >
-                      <Syringe className="h-4 w-4" />
-                      U-100 Insulin Syringe Draw Amount
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-3">
+                    <div className="text-xs text-slate-500">u-100 syringe draw</div>
+                    <div className="mt-1 flex items-baseline gap-2.5">
                       <span
-                        className={`text-5xl sm:text-6xl font-extrabold tracking-tight ${
+                        className={`text-6xl font-light tracking-tight tabular-nums ${
                           result.exceedsOneMl
-                            ? 'text-red-800'
+                            ? 'text-red-700'
                             : result.exceedsSyringe
-                              ? 'text-amber-900'
-                              : 'text-white'
+                              ? 'text-amber-700'
+                              : 'text-teal-800'
                         }`}
                       >
                         {formatNumber(result.unitsU100, 1)}
                       </span>
-                      <span
-                        className={`text-2xl font-bold ${
-                          result.exceedsSyringe ? 'text-slate-800' : 'text-teal-100'
-                        }`}
-                      >
-                        units
-                      </span>
+                      <span className="text-lg font-light text-slate-500">units</span>
                     </div>
                   </div>
 
-                  <div
-                    className={`rounded-xl px-4 py-3 text-right ${
-                      result.exceedsSyringe
-                        ? 'bg-white/90 text-slate-900 border border-slate-200'
-                        : 'bg-white/15 text-white backdrop-blur-xs'
-                    }`}
-                  >
-                    <div className="text-xs font-semibold opacity-85">Exact Volume</div>
-                    <div className="text-2xl font-extrabold">
+                  <div className="text-right tabular-nums">
+                    <div className="text-2xl font-light text-slate-900">
                       {formatNumber(result.volumeMl, 3)} mL
                     </div>
-                    <div className="text-xs opacity-85">
+                    <div className="text-xs text-slate-500">
                       at {formatNumber(result.concentrationMgPerMl, 2)} mg/mL
                     </div>
                   </div>
                 </div>
 
-                {/* Quick stat strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-                  <div
-                    className={`rounded-xl px-3.5 py-2.5 ${
-                      result.exceedsSyringe ? 'bg-white border border-slate-200' : 'bg-white/12'
-                    }`}
-                  >
-                    <div className="text-xs opacity-80">Dose</div>
-                    <div className="text-base font-bold">
+                {/* Minimal Pill Syringe Gauge */}
+                {(() => {
+                  const clamped = Math.max(0, Math.min(result.unitsU100, syringeCapacity));
+                  const pct = (clamped / syringeCapacity) * 100;
+                  const overflow = result.unitsU100 > syringeCapacity;
+                  const ticks =
+                    syringeCapacity === 100
+                      ? [0, 20, 40, 60, 80, 100]
+                      : syringeCapacity === 50
+                        ? [0, 10, 20, 30, 40, 50]
+                        : [0, 5, 10, 15, 20, 25, 30];
+
+                  return (
+                    <div className="space-y-2">
+                      <div className="relative flex h-10 w-full items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100">
+                        <div
+                          className="h-full rounded-l-full transition-all duration-200"
+                          style={{
+                            width: `${pct}%`,
+                            background: overflow
+                              ? 'rgba(239, 68, 68, 0.28)'
+                              : 'var(--accent-soft)',
+                          }}
+                        />
+                        <div
+                          className="absolute top-1 bottom-1 w-1 rounded-full transition-all duration-200"
+                          style={{
+                            left: `calc(${pct}% - 2px)`,
+                            background: overflow ? '#EF4444' : 'var(--accent)',
+                          }}
+                        />
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-4 text-xs">
+                          <span
+                            className={`font-medium ${
+                              overflow ? 'text-red-700' : 'text-teal-800'
+                            }`}
+                          >
+                            {overflow
+                              ? `exceeds ${syringeCapacity} units`
+                              : `draw to ${formatNumber(result.unitsU100, 1)}`}
+                          </span>
+                          <span className="tabular-nums text-slate-500">
+                            u-100 · {syringeCapacity} max
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between px-2 text-xs tabular-nums text-slate-500">
+                        {ticks.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Clean 3-column Stat Row (no nested boxes) */}
+                <div className="grid grid-cols-3 gap-3 border-t border-slate-100 pt-4 text-xs tabular-nums">
+                  <div>
+                    <div className="text-slate-500">dose</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
                       {formatNumber(result.doseMg, 3)} mg
                     </div>
                   </div>
-
-                  <div
-                    className={`rounded-xl px-3.5 py-2.5 ${
-                      result.exceedsSyringe ? 'bg-white border border-slate-200' : 'bg-white/12'
-                    }`}
-                  >
-                    <div className="text-xs opacity-80">Doses per Vial</div>
-                    <div className="text-base font-bold">
-                      {result.dosesPerVial !== null
-                        ? `${formatNumber(result.dosesPerVial, 1)} doses`
-                        : 'Add vial mL'}
+                  <div>
+                    <div className="text-slate-500">doses / vial</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
+                      {result.dosesPerVial !== null ? formatNumber(result.dosesPerVial, 1) : '—'}
                     </div>
                   </div>
-
-                  <div
-                    className={`col-span-2 sm:col-span-1 rounded-xl px-3.5 py-2.5 ${
-                      result.exceedsSyringe ? 'bg-white border border-slate-200' : 'bg-white/12'
-                    }`}
-                  >
-                    <div className="text-xs opacity-80">Est. Cost / Dose</div>
-                    <div className="text-base font-bold">
-                      {result.costPerDoseGbp !== null
-                        ? formatGbp(result.costPerDoseGbp)
-                        : 'Add £ & vial mL'}
+                  <div>
+                    <div className="text-slate-500">cost / dose</div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
+                      {result.costPerDoseGbp !== null ? formatGbp(result.costPerDoseGbp) : '—'}
                     </div>
                   </div>
                 </div>
-              </div>
+              </>
             ) : (
-              <div className="py-6 text-center text-slate-600">
-                <Calculator className="mx-auto mb-2 h-8 w-8 text-slate-400" />
-                <p className="font-semibold text-slate-800">
-                  Enter a valid vial concentration (mg/mL) and dose above
-                </p>
-                <p className="text-sm">
-                  The syringe units and visual guide will appear automatically.
+              <div className="py-8 text-center text-slate-500">
+                <Calculator className="mx-auto mb-2 h-7 w-7 opacity-50" />
+                <p className="text-sm font-medium text-slate-800">
+                  enter a vial concentration and dose
                 </p>
               </div>
             )}
@@ -683,11 +642,11 @@ export function DosageCalculator({
 
           {/* Warnings */}
           {result.warnings.length > 0 && (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {result.warnings.map((w, idx) => (
                 <div
                   key={idx}
-                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-sm font-medium ${
+                  className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs font-medium ${
                     w.level === 'danger'
                       ? 'border-red-300 bg-red-50 text-red-900'
                       : w.level === 'warning'
@@ -696,10 +655,10 @@ export function DosageCalculator({
                   }`}
                 >
                   {w.level === 'info' ? (
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
                   ) : (
                     <AlertTriangle
-                      className={`mt-0.5 h-5 w-5 shrink-0 ${
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
                         w.level === 'danger' ? 'text-red-700' : 'text-amber-700'
                       }`}
                     />
@@ -710,49 +669,46 @@ export function DosageCalculator({
             </div>
           )}
 
-          {/* Visual Syringe */}
-          <SyringeVisual
-            units={result.unitsU100}
-            volumeMl={result.volumeMl}
-            capacity={syringeCapacity}
-            valid={result.valid}
-          />
-
-          {/* Step-by-step math verification */}
+          {/* 1-Line Math Check + Optional Detailed Syringe Toggle */}
           {result.valid && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-              <h3 className="mb-2.5 text-sm font-bold text-slate-900">
-                Step-by-Step Verification
-              </h3>
-              <ol className="space-y-1.5 text-sm text-slate-700">
-                <li>
-                  <span className="font-bold text-slate-900">1. Volume to draw:</span>{' '}
-                  {formatNumber(result.doseMg, 3)} mg ÷{' '}
-                  {formatNumber(result.concentrationMgPerMl, 3)} mg/mL ={' '}
-                  <strong className="text-teal-800">{formatNumber(result.volumeMl, 4)} mL</strong>
-                </li>
-                <li>
-                  <span className="font-bold text-slate-900">2. Convert to U-100 units:</span>{' '}
-                  {formatNumber(result.volumeMl, 4)} mL × 100 units/mL ={' '}
-                  <strong className="text-teal-800">
-                    {formatNumber(result.unitsU100, 2)} units
-                  </strong>
-                </li>
-              </ol>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 tabular-nums">
+              <span>
+                check: {formatNumber(result.doseMg, 3)} mg ÷{' '}
+                {formatNumber(result.concentrationMgPerMl, 3)} mg/mL × 100 ={' '}
+                <strong className="font-medium text-slate-900">
+                  {formatNumber(result.unitsU100, 2)} units
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowDetailedSyringe((v) => !v)}
+                className="text-teal-700 hover:underline cursor-pointer"
+              >
+                {showDetailedSyringe ? 'hide needle guide' : 'needle guide ▾'}
+              </button>
             </div>
+          )}
+
+          {showDetailedSyringe && (
+            <SyringeVisual
+              units={result.unitsU100}
+              volumeMl={result.volumeMl}
+              capacity={syringeCapacity}
+              valid={result.valid}
+            />
           )}
 
           {/* One-click Log to Diary */}
           {justLoggedBanner && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
-              <div className="flex items-center gap-2.5 font-semibold">
-                <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-950">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
                 Dose saved to Diary!
               </div>
               <button
                 type="button"
                 onClick={onNavigateToDiary}
-                className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 cursor-pointer"
+                className="rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
               >
                 View Diary
               </button>
@@ -763,11 +719,9 @@ export function DosageCalculator({
             <button
               type="button"
               onClick={handleOpenLogPanel}
-              className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-slate-900 px-5 py-4 text-base font-bold text-white shadow-sm hover:bg-slate-800 transition cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-6 py-3.5 text-sm font-semibold text-white hover:bg-teal-800 transition cursor-pointer"
             >
-              <NotebookPen className="h-5 w-5" />
-              Log {formatNumber(result.unitsU100, 1)} Units ({formatNumber(result.doseMg, 2)} mg) to
-              Dosage Diary
+              log {formatNumber(result.unitsU100, 1)} units to diary
             </button>
           )}
 
