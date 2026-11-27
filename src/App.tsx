@@ -210,25 +210,25 @@ export default function App() {
     <div className="min-h-screen pb-24 md:pb-12">
       {/* Top Header */}
       <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-[#F6F5F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-xs">
-              <HeartPulse className="h-6 w-6" />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs sm:h-11 sm:w-11 sm:rounded-2xl">
+              <HeartPulse className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-xl">
                 DosageCalculator
               </h1>
-              <p className="text-xs font-medium text-slate-600">
+              <p className="hidden text-xs font-medium text-slate-600 sm:block">
                 U-100 Syringe Calculator · Diary · Price Companion
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Accessible Text Size Switcher */}
             <div
-              className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs sm:rounded-xl sm:p-1"
               role="group"
               aria-label="Text size"
             >
@@ -244,7 +244,7 @@ export default function App() {
                   type="button"
                   onClick={() => setTextSize(mode)}
                   title={`Set text size to ${mode}`}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition cursor-pointer ${
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold transition cursor-pointer sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs ${
                     textSize === mode
                       ? 'bg-teal-700 text-white'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -261,7 +261,8 @@ export default function App() {
                 setBackupMessage(null);
                 setShowBackupModal(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer"
+              aria-label="Backup and Restore"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer sm:rounded-xl sm:px-3 sm:py-2"
             >
               <DatabaseBackup className="h-4 w-4 text-teal-700" />
               <span className="hidden sm:inline">Backup</span>
